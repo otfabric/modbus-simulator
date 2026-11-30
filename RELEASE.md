@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.6
+
+**Date:** 2026-11-30
+**Previous release:** v1.6.5
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus v1.25.0 (was v1.24.0) (go-modbus RELEASE.md, v1.24.1..v1.25.0). go-modbus v1.25.0 adds `ConnectionID` and `RequestSeq` to the request structs a handler receives, a cause on the handler's context (`ErrServerStopped`, `ErrConnectionClosed`, `ErrConnectionEnded`) and `DecisionEnded`; its fix concerns a connection closed with `Server.CloseConnection` before it was served. The simulator reads none of the new fields, still tests only `ctx.Err()` (which is `context.Canceled` in every case, as before) and does not call `CloseConnection`, so its answers, its trace and its shutdown are unchanged, and nothing changes on the wire.
+
+---
+
 ## v1.6.5
 
 **Date:** 2026-11-30

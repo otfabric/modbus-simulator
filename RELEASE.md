@@ -1,5 +1,19 @@
 # modbus-simulator Releases
 
+## v1.6.5
+
+**Date:** 2026-11-30
+**Previous release:** v1.6.4
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus v1.24.0 (was v1.23.0) (go-modbus RELEASE.md, v1.23.1..v1.24.0). For the simulator this means: when `run` shuts down (signal, or the end of the run), a request that the server had already read from a connection but not yet passed to the device is no longer handled, so it is neither answered nor traced; up to v1.6.4 the next such request on a connection could still be handled and traced during shutdown. A request already being handled is finished and traced as before, within the shutdown timeout. A handler that ended its goroutine with `runtime.Goexit` would now have its connection closed and its `--max-clients` slot released; the simulator's handler does not do that. Request and connection authorizers, `Server.CloseConnection`, `ConfigureTLS` and the metrics extensions are opt-in and not used, and nothing changes on the wire.
+- The Release workflow calls `go-binary-release.yml` of otfabric/.github v3.9.0 (was v3.8.0), which refuses release notes marked as a draft.
+
+---
+
 ## v1.6.4
 
 **Date:** 2026-11-23

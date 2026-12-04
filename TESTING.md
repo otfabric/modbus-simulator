@@ -25,6 +25,29 @@ CI enforces `coverage-min: 85` over the module and, through `make coverage-pkg-c
 
 Goroutine leaks: `TestMain` of `internal/simulator` and of `cmd` compares the goroutines running after all tests with those before them and fails the package, with the stack of each one, when one is left (`internal/leakcheck`; not while fuzzing). The stress, chaos and lifecycle tests also check after each test. Lifecycle and shutdown tests wait for events (a hook when `Run` serves, the handler's count of requests in progress), not for time.
 
+## Callback isolation matrix (C1 to C12)
+
+The callback regression rows C1 to C12 (otfabric/engineering `standards/concurrency.md`, policy 1.8, CONC-R01 and CONC-R02) cover application code: code that a component does not own and runs under its own locks or from its own goroutines. The simulator has no such boundary. It is one binary whose packages are all under `cmd/` and `internal/`, so no other module supplies code to it; it loads no plugin, script or hook, and a fixture is data (JSON validated against `schemas/`), not code. `OnTraceError` is set only by `Run`, to a function of its own that writes one progress line (`internal/simulator/server.go`).
+
+The other direction is go-modbus's boundary, not the simulator's: `Handler` is the application code that go-modbus calls on each connection's goroutine, and the logger is go-modbus's `NopLogger` or `NewStdLogger` with `--debug`. What go-modbus holds when it calls them is covered by its policy 1.8 review (otfabric/engineering `audit/reviews/policy-1.8/go-modbus.md`). The simulator's side of that contract: the handler takes only its own `commitMu` and `Store.mu` and calls nothing of go-modbus back; a `delay` or `timeout` fault waits on the connection's context (`sleepCtx`), and `Run` waits at most 10 s for the requests in progress (`TestRun_ShutdownIsBounded`, `TestStress_ShutdownWithRequestsInFlight`). The TLS server uses a static certificate and client CA (`loadTLS`), with no TLS callback.
+
+The trace file is the run's ordered record, written under `commitMu` so that `seq` follows the order in which requests took effect (`ARCHITECTURE.md`, Concurrency and ownership). A trace path whose writes block (a FIFO nobody reads) therefore holds every request: backpressure by design, not application code. A write error is sticky, reported once, and requests go on untraced (`TestRun_TraceWriteFailureIsReported`).
+
+| Row | Reason it does not apply |
+|---|---|
+| C1 A callback blocks indefinitely | n/a: no code the simulator does not own runs on its goroutines or under its locks |
+| C2 A callback re-enters the API that called it | n/a: no callback of the simulator's |
+| C3 A callback calls another API of the library | n/a: no callback, so no lock order to invert |
+| C4 A callback calls `Close` | n/a: no callback |
+| C5 Every execution reservation is occupied | n/a: no execution reservation for code the simulator does not own; the client limit is go-modbus's `MaxClients` (`TestStress_ClientLimit`) |
+| C6 Timeouts repeat under sustained load | n/a: no callback runs under a timeout of the simulator's |
+| C7 A result arrives after its deadline, session end or `Close` | n/a: the simulator applies no result of code it does not own |
+| C8 An observer or event consumer blocks or fails during a state change | n/a: no observer or event consumer; a failing trace file is the simulator's own output, reported as above |
+| C9 A store commits and then fails or stops responding | n/a: no application-supplied store; device state is in memory |
+| C10 A callback panics or calls `runtime.Goexit` during a concurrent mutation | n/a: no code the simulator does not own runs under its locks |
+| C11 Shutdown while a callback is abandoned | n/a: no callback of the simulator's to abandon; `Run`'s shutdown is bounded (`TestRun_ShutdownIsBounded`) |
+| C12 No callback is configured | n/a: nothing can be configured from outside the module |
+
 ## Replaying a failure
 
 - Randomized tests log their seed; replay one with `MODBUS_SIMULATOR_TEST_SEED=<seed>`.

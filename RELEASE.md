@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.7
+
+**Date:** 2026-12-05
+**Previous release:** v1.6.6
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.31.0 (was v1.25.0) (go-modbus RELEASE.md, v1.26.0..v1.31.0). The simulator's code is unchanged and its tests pass with the race detector. Its shutdown gives the control API and the Modbus server 10 s in all and checks for `context.DeadlineExceeded`; the new default `ServerConfig.StopTimeout` (v1.31.0) is also 10 s, so its shutdown bound is unchanged. With debug logging, the server's log lines of the accept loop are written by a goroutine of the server after the connection was refused (v1.26.0), and those of a connection's reader before its request is served (v1.30.0).
+
+---
+
 ## v1.6.6
 
 **Date:** 2026-11-30

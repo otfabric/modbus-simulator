@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.8
+
+**Date:** 2026-12-05
+**Previous release:** v1.6.7
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.32.0 (was v1.31.0) (go-modbus RELEASE.md, v1.32.0). The simulator's code is unchanged and its tests pass with the race detector. It sets no `AllowClient`, `Authorizer`, `ConnectionAuthorizer` or `ConfigureTLS` (its TLS material is `TLSServerCert` and `TLSClientCAs`), so the bounded decision hooks and the refusal of a TLS `Rand` do not apply; it leaves `StopTimeout` at its default and shuts the server down from its own goroutine, not from a handler, so its shutdown bound is unchanged.
+
+---
+
 ## v1.6.7
 
 **Date:** 2026-12-05

@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.10
+
+**Date:** 2026-12-12
+**Previous release:** v1.6.9
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.34.1 (was v1.32.0) (go-modbus RELEASE.md, v1.33.0..v1.34.1). The simulator's code is unchanged and its tests pass with the race detector. It listens on `tcp://` or `tcp+tls://` URLs it builds itself, so go-modbus's new `rtu://` server is not reachable from it; it sets no `TLSHandshakeTimeout`, so the 10-minute cap of v1.33.0 does not apply, and no metrics of the accept loop. With debug logging, the warning of a refused connection or a failed accept is written by a goroutine of its own, and the line that counts dropped log entries reads "N log entries of the accept loop … were not written" (v1.34.0).
+
+---
+
 ## v1.6.9
 
 **Date:** 2026-12-12

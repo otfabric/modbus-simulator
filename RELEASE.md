@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.10
+
+**Date:** 2026-12-12
+**Previous release:** v1.6.9
+
+No feature is added or changed.
+
+### Changed
+
+- Built on go-modbus v1.33.2 (was v1.32.0) (go-modbus RELEASE.md, v1.33.0..v1.33.2). go-modbus v1.33.0 caps `Config.DialTimeout` and a server's `TLSHandshakeTimeout` at 10 minutes and bounds concurrent `RetryPolicy.ShouldRetry` calls; v1.33.1 and v1.33.2 only move go-serial. The simulator sets none of these, so its behaviour is unchanged.
+
+---
+
 ## v1.6.9
 
 **Date:** 2026-12-12

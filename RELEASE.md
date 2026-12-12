@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.11
+
+**Date:** 2026-12-12
+**Previous release:** v1.6.10
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.35.0 (was v1.34.1) (go-modbus RELEASE.md, v1.35.0). The simulator's code is unchanged and its tests pass with the race detector. It builds its listen URL itself, `tcp://` or `tcp+tls://` (a scheme given in `--listen` is replaced), so the server framings v1.35.0 adds (`udp://`, `ascii://`, `rtuovertcp://`, `rtuoverudp://`, `asciiovertcp://`) and its changes to the `rtu://` server are not reachable from it.
+
+---
+
 ## v1.6.10
 
 **Date:** 2026-12-12

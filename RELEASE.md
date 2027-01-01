@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.12
+
+**Date:** 2027-01-01
+**Previous release:** v1.6.11
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.35.2 (was v1.35.0) (go-modbus RELEASE.md, v1.35.1..v1.35.2). The simulator's code is unchanged and its tests pass with the race detector. v1.35.2 fixes a case of `Client.Close`, which the simulator, a server, does not use, and no longer formats debug log entries that nobody receives.
+
+---
+
 ## v1.6.11
 
 **Date:** 2026-12-12

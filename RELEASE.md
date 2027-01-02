@@ -1,5 +1,18 @@
 # modbus-simulator Releases
 
+## v1.6.13
+
+**Date:** 2027-01-02
+**Previous release:** v1.6.12
+
+No feature is added or changed. Nothing changes on the wire.
+
+### Changed
+
+- Built on go-modbus v1.35.4 (was v1.35.2) (go-modbus RELEASE.md, v1.35.3..v1.35.4). v1.35.4 changes only the `rtu://` server, and the simulator serves `tcp://` and `tcp+tls://` only, so it behaves as before.
+
+---
+
 ## v1.6.12
 
 **Date:** 2027-01-01
